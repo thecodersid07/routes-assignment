@@ -1,21 +1,38 @@
 import { useEffect, useMemo, useState } from "react";
+import api from "../services/api.js";
 import { AuthContext } from "./auth-context.js";
 
-const STORAGE_KEY = "routes-auth-user";
+const USER_STORAGE_KEY = "routes-auth-user";
+const TOKEN_STORAGE_KEY = "routes-auth-token";
 
 function getStoredUser() {
-  const storedUser = localStorage.getItem(STORAGE_KEY);
+  const token = localStorage.getItem(TOKEN_STORAGE_KEY) || localStorage.getItem("token");
+  const storedUser = localStorage.getItem(USER_STORAGE_KEY);
 
-  if (!storedUser) {
+  if (!token || !storedUser) {
+    localStorage.removeItem(USER_STORAGE_KEY);
     return null;
   }
 
   try {
     return JSON.parse(storedUser);
   } catch {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(USER_STORAGE_KEY);
     return null;
   }
+}
+
+function storeAuthData({ token, user }) {
+  localStorage.setItem(TOKEN_STORAGE_KEY, token);
+  localStorage.setItem("token", token);
+  localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+}
+
+function clearAuthData() {
+  localStorage.removeItem(TOKEN_STORAGE_KEY);
+  localStorage.removeItem("token");
+  localStorage.removeItem("authToken");
+  localStorage.removeItem(USER_STORAGE_KEY);
 }
 
 export function AuthProvider({ children }) {
@@ -39,19 +56,20 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const login = (email = "demo@example.com") => {
-    const nextUser = {
-      email,
-      name: email.split("@")[0] || "Demo User",
-      loggedInAt: new Date().toISOString(),
-    };
+  const login = async (email = "demo@example.com") => {
+    const { data } = await api.post("/auth/login", { email });
+    storeAuthData(data);
+    setUser(data.user);
+  };
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextUser));
-    setUser(nextUser);
+  const register = async (email) => {
+    const { data } = await api.post("/auth/register", { email });
+    storeAuthData(data);
+    setUser(data.user);
   };
 
   const logout = () => {
-    localStorage.removeItem(STORAGE_KEY);
+    clearAuthData();
     setUser(null);
   };
 
@@ -61,6 +79,7 @@ export function AuthProvider({ children }) {
       loading,
       login,
       logout,
+      register,
     }),
     [user, loading],
   );

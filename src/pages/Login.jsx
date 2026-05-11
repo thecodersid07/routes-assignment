@@ -7,16 +7,27 @@ export default function Login() {
   const location = useLocation();
   const navigate = useNavigate();
   const [email, setEmail] = useState("demo@example.com");
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const redirectPath =
     location.state?.from?.pathname && location.state.from.pathname !== "/login"
       ? location.state.from.pathname
       : "/dashboard";
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    login(email);
-    navigate(redirectPath, { replace: true });
+    setError("");
+    setIsSubmitting(true);
+
+    try {
+      await login(email);
+      navigate(redirectPath, { replace: true });
+    } catch {
+      setError("Login failed. Please check the API server and try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -33,8 +44,9 @@ export default function Login() {
             value={email}
           />
         </label>
+        {error ? <p className="error-message">{error}</p> : null}
         <button className="button primary" type="submit">
-          Login
+          {isSubmitting ? "Logging in..." : "Login"}
         </button>
       </form>
       <p className="muted">

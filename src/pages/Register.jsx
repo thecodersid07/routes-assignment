@@ -3,14 +3,25 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth.js";
 
 export default function Register() {
-  const { login } = useAuth();
+  const { register } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    login(email);
-    navigate("/dashboard", { replace: true });
+    setError("");
+    setIsSubmitting(true);
+
+    try {
+      await register(email);
+      navigate("/dashboard", { replace: true });
+    } catch {
+      setError("Registration failed. Please check the API server and try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -28,8 +39,9 @@ export default function Register() {
             value={email}
           />
         </label>
+        {error ? <p className="error-message">{error}</p> : null}
         <button className="button primary" type="submit">
-          Register
+          {isSubmitting ? "Registering..." : "Register"}
         </button>
       </form>
       <p className="muted">
