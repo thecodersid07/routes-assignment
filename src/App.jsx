@@ -1,4 +1,4 @@
-import { Link, Route, Routes } from "react-router-dom";
+import { Link, Route, Routes, useNavigate } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import PublicRoute from "./components/PublicRoute.jsx";
 import { useAuth } from "./context/useAuth.js";
@@ -9,6 +9,12 @@ import Register from "./pages/Register.jsx";
 
 function Navigation() {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login", { replace: true });
+  };
 
   return (
     <header className="site-header">
@@ -19,7 +25,7 @@ function Navigation() {
         <Link to="/">Home</Link>
         <Link to="/dashboard">Dashboard</Link>
         {user ? (
-          <button className="link-button" onClick={logout} type="button">
+          <button className="link-button" onClick={handleLogout} type="button">
             Logout
           </button>
         ) : (

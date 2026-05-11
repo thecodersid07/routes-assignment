@@ -1,16 +1,22 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth.js";
 
 export default function Login() {
   const { login } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
   const [email, setEmail] = useState("demo@example.com");
+
+  const redirectPath =
+    location.state?.from?.pathname && location.state.from.pathname !== "/login"
+      ? location.state.from.pathname
+      : "/dashboard";
 
   const handleSubmit = (event) => {
     event.preventDefault();
     login(email);
-    navigate("/dashboard", { replace: true });
+    navigate(redirectPath, { replace: true });
   };
 
   return (
